@@ -47,7 +47,7 @@ git ls-remote --tags --refs https://github.com/Juanpe/ModelRelay.git | sed 's|.*
 - It needs Xcode 27 / Swift 6.4 and at least iOS 18, macOS 15 or visionOS 2.
   Raise the app's deployment target only with the user's agreement.
 - Using OpenAI, Anthropic, Ollama or another native provider? Also add
-  `AnyLanguageModel` at the exact version ModelRelay's `Package.swift` pins.
+  `AnyLanguageModel` with a range that overlaps the one in ModelRelay's `Package.swift`.
 - Using MLX? Add `ModelRelayMLX`, change `traits: []` to `traits: ["MLX"]`
   and install the Metal Toolchain.
 - Full setup: `README.md#installation` and `Documentation/Models.md#setup`.
@@ -98,7 +98,7 @@ Inside the checkout:
 
 General cloud and local providers (OpenAI, Anthropic, Ollama, compatible
 servers) are native AnyLanguageModel types. The app adds `AnyLanguageModel`
-as its own dependency, at the version ModelRelay pins, and registers them.
+as its own dependency, within the range ModelRelay allows, and registers them.
 
 Start from a minimal shape and grow it:
 

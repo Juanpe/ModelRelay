@@ -28,7 +28,7 @@ let package = Package(
         .default(enabledTraits: []),
     ],
     dependencies: [
-        .package(url: "https://github.com/huggingface/AnyLanguageModel", exact: "1.0.0", traits: [
+        .package(url: "https://github.com/huggingface/AnyLanguageModel", from: "1.0.0", traits: [
             .trait(name: "MLX", condition: .when(traits: ["MLX"])),
         ]),
     ],

@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-09
+
+### Changed
+
+- AnyLanguageModel is now required `from: "1.0.0"` (up to the next major) instead of exactly
+  `1.0.0`, so apps can use newer 1.x releases alongside ModelRelay. Tested with 1.5.0.
+
 ## [0.2.0] - 2026-10-28
 
 ### Added
@@ -39,6 +46,7 @@ First public release.
   inject a test transport. Equality and hashing include that session's identity.
 - Support for iOS 18, macOS 15 and visionOS 2, with newer Apple features availability-gated.
 
-[Unreleased]: https://github.com/Juanpe/ModelRelay/compare/0.2.0...HEAD
+[Unreleased]: https://github.com/Juanpe/ModelRelay/compare/0.2.1...HEAD
+[0.2.1]: https://github.com/Juanpe/ModelRelay/compare/0.2.0...0.2.1
 [0.2.0]: https://github.com/Juanpe/ModelRelay/compare/0.1.0...0.2.0
 [0.1.0]: https://github.com/Juanpe/ModelRelay/releases/tag/0.1.0

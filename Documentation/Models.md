@@ -23,7 +23,7 @@ let package = Package(
     platforms: [.macOS(.v15), .iOS(.v18), .visionOS(.v2)],
     dependencies: [
         .package(url: "https://github.com/Juanpe/ModelRelay.git", "0.2.0" ..< "0.3.0", traits: []),
-        .package(url: "https://github.com/huggingface/AnyLanguageModel", exact: "1.0.0", traits: []),
+        .package(url: "https://github.com/huggingface/AnyLanguageModel", from: "1.0.0", traits: []),
     ],
     targets: [
         .target(name: "MyClient", dependencies: [

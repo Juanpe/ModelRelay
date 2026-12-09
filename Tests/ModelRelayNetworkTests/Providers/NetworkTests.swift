@@ -49,7 +49,7 @@ import UniformTypeIdentifiers
 
     @Test func openAICompatibleExtractUsesAStrictSchema() async throws {
         StubProtocol.reply = (200, #"{"choices": [{"message": {"content": "{\"merchant\": \"Blue Bottle\", \"total\": 8.3}"}}]}"#)
-        let model = OpenAILanguageModel(baseURL: URL(string: "https://llm.test/v1")!, apiKey: "sk-test", model: "small", session: URLSession(configuration: StubProtocol.configuration()))
+        let model: OpenAILanguageModel = .init(baseURL: URL(string: "https://llm.test/v1")!, apiKey: "sk-test", model: "small", transport: URLSession(configuration: StubProtocol.configuration()))
         let executor = WorkflowExecutor(catalog: ModelCatalog().registering("openai") { model })
         let report = try await executor.run(receipt(model: "openai"), input: .text("BLUE BOTTLE 8.30"))
         #expect(report.output["merchant"] == .text("Blue Bottle"))
@@ -67,7 +67,7 @@ import UniformTypeIdentifiers
     @Test func classifyLabelsAreWrappedAndUnwrapped() async throws {
         StubProtocol.reply = (200, #"{"choices": [{"message": {"content": "{\"response\": \"urgent\"}"}}]}"#)
         let executor = WorkflowExecutor(catalog: ModelCatalog().registering("local", supportsImages: true) {
-            OpenAILanguageModel(baseURL: URL(string: "http://localhost:11434/v1")!, apiKey: "", model: "llama3.2", session: URLSession(configuration: StubProtocol.configuration()))
+            OpenAILanguageModel(baseURL: URL(string: "http://localhost:11434/v1")!, apiKey: "", model: "llama3.2", transport: URLSession(configuration: StubProtocol.configuration()))
         })
         let workflow = Workflow(name: "Triage", steps: [
             Step("label", .classify(instruction: "Urgent?", labels: ["urgent", "later"]), model: "local"),
@@ -80,7 +80,7 @@ import UniformTypeIdentifiers
     @Test func claudeExtractUsesNativeStructuredOutput() async throws {
         StubProtocol.reply = (200, #"{"content": [{"type": "text", "text": "{\"merchant\":\"Blue Bottle\",\"total\":8.3}"}]}"#)
         let executor = WorkflowExecutor(catalog: ModelCatalog().registering("claude", supportsImages: true) {
-            AnthropicLanguageModel(apiKey: "sk-ant-test", model: "claude-haiku-5-5", session: URLSession(configuration: StubProtocol.configuration()))
+            AnthropicLanguageModel(apiKey: "sk-ant-test", model: "claude-haiku-5-5", transport: URLSession(configuration: StubProtocol.configuration()))
         })
         let report = try await executor.run(receipt(model: "claude"), input: .text("BLUE BOTTLE 8.30"))
         #expect(report.output["total"] == .number(8.3))
@@ -93,7 +93,7 @@ import UniformTypeIdentifiers
 
     @Test func claudeTextAndErrorsWithoutTheKey() async throws {
         StubProtocol.reply = (200, #"{"content": [{"type": "text", "text": "Hello there."}]}"#)
-        let catalog = ModelCatalog().registering("claude", supportsImages: true) { AnthropicLanguageModel(apiKey: "sk-ant-test", model: "claude-haiku-5-5", session: URLSession(configuration: StubProtocol.configuration())) }
+        let catalog: ModelCatalog = .init().registering("claude", supportsImages: true) { AnthropicLanguageModel(apiKey: "sk-ant-test", model: "claude-haiku-5-5", transport: URLSession(configuration: StubProtocol.configuration())) }
         let ask = Workflow(name: "Ask", steps: [Step("hi", .prompt(instruction: "Say hello."), model: "claude")])
         #expect(try await WorkflowExecutor(catalog: catalog).run(ask, input: .text("")).output == .text("Hello there."))
 
@@ -179,7 +179,7 @@ import UniformTypeIdentifiers
             (200, #"{"choices": [{"message": {"content": "19 degrees in Lisbon."}}]}"#),
         ]
         let catalog = ModelCatalog().registering("ollama") {
-            OpenAILanguageModel(baseURL: URL(string: "http://localhost:11434/v1")!, apiKey: "", model: "qwen2.5", session: URLSession(configuration: StubProtocol.configuration()))
+            OpenAILanguageModel(baseURL: URL(string: "http://localhost:11434/v1")!, apiKey: "", model: "qwen2.5", transport: URLSession(configuration: StubProtocol.configuration()))
         }
         let report = try await WorkflowExecutor(catalog: catalog, requests: WeatherAPI())
             .run(weatherAgent("ollama"), input: .text("Weather in Lisbon?"))
@@ -202,7 +202,7 @@ import UniformTypeIdentifiers
             (200, #"{"content": [{"type": "tool_use", "id": "toolu_1", "name": "getWeather", "input": {"city": "Lisbon"}}], "stop_reason": "tool_use"}"#),
             (200, #"{"content": [{"type": "text", "text": "It's 19 degrees."}]}"#),
         ]
-        let catalog = ModelCatalog().registering("claude", supportsImages: true) { AnthropicLanguageModel(apiKey: "k", model: "claude-haiku-5-5", session: URLSession(configuration: StubProtocol.configuration())) }
+        let catalog: ModelCatalog = .init().registering("claude", supportsImages: true) { AnthropicLanguageModel(apiKey: "k", model: "claude-haiku-5-5", transport: URLSession(configuration: StubProtocol.configuration())) }
         let report = try await WorkflowExecutor(catalog: catalog, requests: WeatherAPI())
             .run(weatherAgent("claude"), input: .text("Weather in Lisbon?"))
         #expect(report.output == .text("It's 19 degrees."))
@@ -243,7 +243,7 @@ extension NetworkTests {
 
     @Test func claudeReadsImagesAsImageBlocks() async throws {
         StubProtocol.reply = (200, #"{"content": [{"type": "text", "text": "TOTAL 8.30"}]}"#)
-        let catalog = ModelCatalog().registering("claude", supportsImages: true) { AnthropicLanguageModel(apiKey: "k", model: "claude-haiku-5-5", session: URLSession(configuration: StubProtocol.configuration())) }
+        let catalog: ModelCatalog = .init().registering("claude", supportsImages: true) { AnthropicLanguageModel(apiKey: "k", model: "claude-haiku-5-5", transport: URLSession(configuration: StubProtocol.configuration())) }
         let report = try await WorkflowExecutor(catalog: catalog).run(reader("claude"), input: .image(photo()))
         #expect(report.output == .text("TOTAL 8.30"))
 
@@ -261,7 +261,7 @@ extension NetworkTests {
     @Test func openAICompatibleServersReadImagesAsDataURLs() async throws {
         StubProtocol.reply = (200, #"{"choices": [{"message": {"content": "TOTAL 8.30"}}]}"#)
         let catalog = ModelCatalog().registering("local", supportsImages: true) {
-            OpenAILanguageModel(baseURL: URL(string: "http://localhost:11434/v1")!, apiKey: "", model: "qwen2.5vl", session: URLSession(configuration: StubProtocol.configuration()))
+            OpenAILanguageModel(baseURL: URL(string: "http://localhost:11434/v1")!, apiKey: "", model: "qwen2.5vl", transport: URLSession(configuration: StubProtocol.configuration()))
         }
         let report = try await WorkflowExecutor(catalog: catalog).run(reader("local"), input: .image(photo()))
         #expect(report.output == .text("TOTAL 8.30"))
@@ -276,7 +276,7 @@ extension NetworkTests {
     @Test func textPromptsStayPlainText() async throws {
         StubProtocol.reply = (200, #"{"choices": [{"message": {"content": "Hi"}}]}"#)
         let catalog = ModelCatalog().registering("local", supportsImages: true) {
-            OpenAILanguageModel(baseURL: URL(string: "http://localhost:11434/v1")!, apiKey: "", model: "llama3.2", session: URLSession(configuration: StubProtocol.configuration()))
+            OpenAILanguageModel(baseURL: URL(string: "http://localhost:11434/v1")!, apiKey: "", model: "llama3.2", transport: URLSession(configuration: StubProtocol.configuration()))
         }
         let ask = Workflow(name: "Ask", steps: [Step("hi", .prompt(instruction: "Say hi."), model: "local")])
         _ = try await WorkflowExecutor(catalog: catalog).run(ask, input: .text(""))

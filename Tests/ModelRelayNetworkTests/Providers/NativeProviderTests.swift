@@ -88,7 +88,7 @@ private actor ProviderCheckpoints: WorkflowExecutionCheckpointStore {
             baseURL: URL(string: "https://provider.test/v1/")!,
             apiKey: "test-only",
             model: "scripted",
-            session: ProviderStub.session()
+            transport: ProviderStub.session()
         )
         return ModelCatalog().registering("provider") { model }
     }
@@ -98,7 +98,7 @@ private actor ProviderCheckpoints: WorkflowExecutionCheckpointStore {
             baseURL: URL(string: "https://anthropic.test/")!,
             apiKey: "test-only",
             model: "scripted",
-            session: ProviderStub.session()
+            transport: ProviderStub.session()
         )
         return ModelCatalog().registering("provider") { model }
     }
